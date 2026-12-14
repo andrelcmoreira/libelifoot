@@ -15,6 +15,8 @@
 
 from bs4 import BeautifulSoup
 
+import re
+
 from libelifoot.domain.entity.player import Player
 from libelifoot.domain.util.date import get_work_days_in_season
 from libelifoot.domain.util.player_position import PlayerPosition
@@ -173,11 +175,12 @@ class RosterProvider(BaseRosterProvider):
 
     def _get_value(self, value: str) -> float:
         if value != '-':
-            _, raw, mul = value.split(' ')
+            pattern = r'€(\d+(?:\.\d+)?)\s*(mil|mi)'
+            raw, mul = re.findall(pattern, value)[0]
 
             match mul:
-                case 'mi.': return float(raw) * 1000000
-                case 'mil.': return float(raw) * 1000
+                case 'mi': return float(raw) * 1000000
+                case 'mil': return float(raw) * 1000
 
         return 0.0
 
